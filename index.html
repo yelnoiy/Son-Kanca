@@ -1092,10 +1092,12 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ipr=e});
 
 /* Varsayılan tam ekran: açık gelir, tercih hatırlanır; elle kapatılırsa bir daha zorlanmaz */
 (()=>{const K='sk_fs',dm=()=>matchMedia('(display-mode: fullscreen)').matches,want=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
- const enter=async e=>{if(!want()||fsEl()||dm())return;if(e&&e.target&&e.target.closest&&e.target.closest('#bF'))return;
+ let busy=0,fails=0;
+ const enter=async e=>{if(busy||!want()||fsEl()||dm())return;if(e&&e.target&&e.target.closest&&e.target.closest('#bF'))return;
   const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)return;
-  try{await rq.call(d,{navigationUI:'hide'});setTimeout(resize,250);setTimeout(resize,900)}catch(x){}};
- addEventListener('pointerup',enter,true);addEventListener('touchend',enter,true);
+  busy=1;try{await rq.call(d,{navigationUI:'hide'});setTimeout(resize,250);setTimeout(resize,900)}catch(x){if(++fails==2)try{toast('Tam ekran açılamadı ('+(x&&x.name||'hata')+')')}catch(_){}}busy=0};
+ ['pointerup','touchend','click'].forEach(t=>addEventListener(t,enter,true));
+ document.addEventListener('fullscreenchange',()=>{if(fsEl())fails=0});
  $('bF').addEventListener('click',()=>{try{localStorage.setItem(K,(fsEl()||dm())?'0':'1')}catch(e){}});
 })();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
