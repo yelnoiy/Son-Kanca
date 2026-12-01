@@ -5,7 +5,6 @@
   "scope": "./",
   "id": "./index.html",
   "display": "standalone",
-  "display_override": ["standalone"],
   "orientation": "any",
   "background_color": "#120e1a",
   "theme_color": "#120e1a",
